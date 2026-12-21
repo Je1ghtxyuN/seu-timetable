@@ -11,15 +11,15 @@ struct Lesson: Decodable {
     var to: Date { Date(timeIntervalSince1970: end / 1000) }
 }
 struct Schedule: Decodable {
-    let term, ics: String
+    let term, ics, label, warning: String
     let events: [Lesson]
 }
 
-func convert(_ data: Data) throws -> Schedule {
+func convert(_ data: Data, now: Date = Date()) throws -> Schedule {
     let js = JSContext()!
     js.evaluateScript(resource("calendar"))
     let input = try JSONSerialization.jsonObject(with: data)
-    let value = js.objectForKeyedSubscript("convertSchedule")?.call(withArguments: [input])
+    let value = js.objectForKeyedSubscript("currentSchedule")?.call(withArguments: [input, now.timeIntervalSince1970 * 1000])
     if let exception = js.exception { throw ImportError(message: exception.toString()) }
     guard let dict = value?.toDictionary() else { throw ImportError(message: "无法解析课表") }
     return try JSONDecoder().decode(Schedule.self, from: JSONSerialization.data(withJSONObject: dict))
@@ -102,8 +102,8 @@ func presentImport(_ schedule: Schedule, done: @escaping () -> Void) throws {
     fmt.dateFormat = "yyyy-MM-dd HH:mm"
     let list = schedule.events
     let sample = list.prefix(3).map { fmt.string(from: $0.from) + "  " + $0.title }.joined(separator: "\n")
-    let choice = prompt("\(schedule.term) · 共 \(list.count) 次课",
-        "\(sample)\n\n直接添加会申请完整日历访问权限，在默认账户的“东南大学课表”中跳过已有课程。保存文件无需授权。",
+    let choice = prompt("\(schedule.label) · 共 \(list.count) 次课",
+        "\(sample)\n\(schedule.warning)\n直接添加会申请完整日历访问权限，在默认账户的“东南大学课表”中跳过已有课程。保存文件无需授权。",
         ["直接添加到日历", "保存 .ics", "返回"])
     if choice == .alertSecondButtonReturn { saveFile(schedule, done); return }
     guard choice == .alertFirstButtonReturn else { return }

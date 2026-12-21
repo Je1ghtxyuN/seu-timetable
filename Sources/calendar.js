@@ -5,10 +5,11 @@ const slots = [
 ].map(time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3)));
 const terms = {
   '2026-2027-autumn': {
-    monday: '2026-09-21',
+    monday: '2026-09-21', start: '2026-09-20', end: '2027-01-24',
     makeup: {'2026-10-06': '2026-09-20', '2026-10-07': '2026-10-10'},
     closed: [['2026-09-25','2026-09-27'], ['2026-10-01','2026-10-07'], ['2026-11-05','2026-11-07']],
   },
+  '2026-2027-spring': {monday: '2027-02-22', end: '2027-06-27', provisional: true},
   '2026-2027-summer': {monday: '2026-08-24', end: '2026-09-19'},
 };
 
@@ -47,6 +48,23 @@ function serialize(events) {
   return [...lines, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
 }
 
+// Calendar dates: https://jwc.seu.edu.cn/xl/main.psp
+function currentSchedule(data, now = Date.now()) {
+  const today = new Date(now + 8 * 3600000).toISOString().slice(0,10);
+  const term = Object.keys(terms).find(id => {
+    const rules = terms[id];
+    return (rules.start || rules.monday) <= today && today <= rules.end;
+  });
+  if (!term) throw Error('当前日期不在已配置的教学学期内，请核对学校校历或更新程序。');
+  const season = {summer:'暑期学校', autumn:'秋季学期', spring:'春季学期'}[term.split('-')[2]];
+  const label = term.slice(0,9) + ' 学年' + season;
+  if (data.term !== term) throw Error('请在个人课表中切换到当前学期（' + label + '），等加载完成后重新读取。');
+  const result = convertSchedule(data);
+  result.label = label;
+  result.warning = terms[term].provisional ? '仅按教学周排课，未计入节假日调休，请核对后添加。' : '';
+  return result;
+}
+
 function convertSchedule({term, courses, page_time_slots = {}}) {
   const rules = Object.hasOwn(terms, term) && terms[term];
   if (!rules) throw Error('尚未配置该学期的校历和调休，已停止导入。');
@@ -66,7 +84,7 @@ function convertSchedule({term, courses, page_time_slots = {}}) {
       if (!valid(week,53)) throw Error('课表周次异常。');
       const offset = 7 * (week - 1) + weekday - 1;
       const date = new Date(Date.parse(rules.monday) + offset * 86400000).toISOString().slice(0,10);
-      if (rules.end && date > rules.end) throw Error('课程超出暑期学校日期范围。');
+      if (rules.end && date > rules.end) throw Error('课程超出学期日期范围。');
       const makeup = rules.makeup?.[date];
       if (!makeup && rules.closed?.some(([from,to]) => from <= date && date <= to)) continue;
       const midnight = Date.parse((makeup || date) + 'T00:00:00+08:00');
@@ -87,4 +105,4 @@ function convertSchedule({term, courses, page_time_slots = {}}) {
   return {term, events, ics:serialize(events)};
 }
 
-if (typeof module !== 'undefined') module.exports = {convertSchedule};
+if (typeof module !== 'undefined') module.exports = {convertSchedule, currentSchedule};

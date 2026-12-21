@@ -2,7 +2,7 @@ const {chromium} = require('playwright-core');
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline/promises');
-const {convertSchedule} = require('./Sources/calendar');
+const {currentSchedule} = require('./Sources/calendar');
 const source = name => fs.readFileSync(path.join(__dirname, 'Sources', name+'.js'), 'utf8');
 const trusted = "location.protocol === 'https:' && (location.hostname === 'seu.edu.cn' || location.hostname.endsWith('.seu.edu.cn'))";
 
@@ -10,7 +10,7 @@ async function setup(context) {
   await context.addInitScript({content: 'if (window === top && '+trusted+') {\n'+source('capture')+'\n}'});
 }
 
-async function read(context) {
+async function read(context, now) {
   const matches = [];
   for (const page of context.pages()) {
     const response = await page.evaluate('('+trusted+') ? '+source('seu_urp_parser')+' : null').catch(() => null);
@@ -18,7 +18,7 @@ async function read(context) {
   }
   if (matches.length !== 1) throw Error(matches.length ?
     '请只保留一个个人课表标签页。' : '尚未识别课表，请等待加载完成或刷新后重试。');
-  return convertSchedule(matches[0]);
+  return currentSchedule(matches[0], now);
 }
 
 async function launch() {
@@ -38,12 +38,13 @@ async function main() {
     const page = await context.newPage();
     await page.goto('https://i.seu.edu.cn/login', {waitUntil:'commit'});
     while (browser.isConnected()) {
-      const answer = await rl.question('请登录并打开 本研课表 → 个人课表，选好学期后回到这里按回车读取。输入 q 退出。\n');
+      const answer = await rl.question('请登录并打开 本研课表 → 个人课表，切换到当前学期后回到这里按回车读取。输入 q 退出。\n');
       if (answer.trim().toLowerCase() === 'q') break;
       let schedule;
       try { schedule = await read(context); } catch (error) { console.log(error.message); continue; }
       const {term,events,ics} = schedule;
-      console.log(term, '共', events.length, '次课');
+      console.log(schedule.label, '共', events.length, '次课');
+      if (schedule.warning) console.log(schedule.warning);
       for (const e of events.slice(0,3)) console.log(new Date(e.start).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'}), e.title);
       if ((await rl.question('输入 y 保存 .ics，其他键返回课表：')).trim().toLowerCase() !== 'y') continue;
       const file = path.join(require('node:os').homedir(), 'Downloads', 'SEU-'+term+'-'+Date.now()+'.ics');

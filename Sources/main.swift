@@ -19,7 +19,7 @@ final class LoginWindowController: NSWindowController,
     private let statusLabel = NSTextField(wrappingLabelWithString: "")
     private let instructions = NSTextField(
         wrappingLabelWithString:
-            "请在学校页面完成登录，然后进入“本研课表”并打开“个人课表”。确认页面后，点击“读取课表”。\n"
+            "请在学校页面完成登录，然后进入“本研课表”并打开“个人课表”。切换到当前学期后，点击“读取课表”。\n"
             + "核对学期后，可直接添加到日历或保存 .ics 文件。关闭窗口后清除登录会话。"
     )
     private var completed = false

@@ -1,15 +1,15 @@
 # 东南大学课表导入 Apple 日历
 
-在学校页面自行登录，打开「本研课表 → 个人课表」，选好学期后确认一次。Mac 可以直接写入日历，两端都可以生成标准的 `.ics` 文件。
+在学校页面自行登录，打开「本研课表 → 个人课表」，确认当前学期后导入整学期课程。Mac 可以直接写入日历，两端都可以生成标准的 `.ics` 文件。
 
 **[下载 Mac 版](https://github.com/Je1ghtxyuN/seu-to-apple-calendar/releases/latest/download/SEU-Calendar-macOS.zip)** · **[下载 Windows x64 版](https://github.com/Je1ghtxyuN/seu-to-apple-calendar/releases/latest/download/SEU-Calendar-Windows-x64.zip)**
 
-当前支持 **2026–2027 学年暑期学校和秋季学期**。其他学期缺少内置校历时会停止导出。请对照教务通知核对临时调课。
+**只导入当前学期**，包括已经上过的课。程序按北京时间和[东南大学校历](https://seugs.seu.edu.cn/_upload/article/files/ff/94/32982d734cbdb10a9ab4a336b19f/66a798f1-6041-48cb-8a17-c6be89046797.pdf)核对页面学期。若页面显示往期或下学期，请切换到当前学期再读取。
 
 ## Mac
 
 1. macOS 14 及以上，支持 Intel 和 Apple 芯片。解压后打开 **SEU Calendar.app**，用内置的 WebKit 窗口登录，无需 Chrome。
-2. 进入个人课表，等目标学期完整显示后点击 **读取课表**，核对上课次数和前几次课。
+2. 进入个人课表，等当前学期完整显示后点击 **读取课表**，核对上课次数和前几次课。
 3. 选择 **直接添加到日历** 或 **保存 .ics**。成功后登录窗口自动关闭。
 
 直接添加需要完整日历权限，用于查重和写入。应用在默认日历账户下创建或复用「东南大学课表」。想在 iPhone 同步，请先确认 Mac 默认日历属于同一 iCloud 账户。拒绝授权或无法写入时可以改存文件。只导出文件不会请求日历权限。
@@ -32,7 +32,7 @@
 ## 隐私和校历
 
 - 非官方工具。请在学校页面输入账号。使用临时浏览会话，解析和生成在本机完成，无需向作者上传课表。日历账户可能同步事件，导出文件包含个人行程，请谨慎分享。
-- 校历规则沿用 [mplan](https://github.com/Je1ghtxyuN/mplan) 的节次时间、暑期截止日、秋季停课与补课安排。维护新学期请更新 [calendar.js](Sources/calendar.js) 并补充测试。
+- 校历规则沿用 [mplan](https://github.com/Je1ghtxyuN/mplan) 的节次时间、暑期截止日、秋季停课与补课安排。当前校历覆盖 2026–2027 学年，春季按教学周生成，未计入节假日调休。寒暑假和未配置校历的日期会停止导入。维护新学期请更新 [calendar.js](Sources/calendar.js) 并补充测试。
 - 已用模拟数据测试浏览器解析和文件生成。尚未完成 Windows 真机、校内账号和真实日历写入联调。
 
 ## 从源码运行
