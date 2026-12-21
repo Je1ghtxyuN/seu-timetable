@@ -1,4 +1,4 @@
-# SEU Timetable · 东南大学课表导出
+# 东南大学课表导出工具
 
 在 Mac 或 Windows 上把当前学期的个人课表导出为 **iCalendar（`.ics`）文件**，再导入 Apple 日历、Google 日历、Outlook 或其他支持 [iCalendar 标准](https://datatracker.ietf.org/doc/html/rfc5545) 的应用。
 
