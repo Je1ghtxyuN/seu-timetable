@@ -1,0 +1,52 @@
+# 东南大学课表导入 Apple 日历
+
+在学校页面自行登录，打开「本研课表 → 个人课表」，选好学期后确认一次。Mac 可以直接写入日历，两端都可以生成标准的 `.ics` 文件。
+
+**[下载 Mac 版](https://github.com/Je1ghtxyuN/seu-to-apple-calendar/releases/latest/download/SEU-Calendar-macOS.zip)** · **[下载 Windows x64 版](https://github.com/Je1ghtxyuN/seu-to-apple-calendar/releases/latest/download/SEU-Calendar-Windows-x64.zip)**
+
+当前支持 **2026–2027 学年暑期学校和秋季学期**。其他学期缺少内置校历时会停止导出。请对照教务通知核对临时调课。
+
+## Mac
+
+1. macOS 14 及以上，支持 Intel 和 Apple 芯片。解压后打开 **SEU Calendar.app**，用内置的 WebKit 窗口登录，无需 Chrome。
+2. 进入个人课表，等目标学期完整显示后点击 **读取课表**，核对上课次数和前几次课。
+3. 选择 **直接添加到日历** 或 **保存 .ics**。成功后登录窗口自动关闭。
+
+直接添加需要完整日历权限，用于查重和写入。应用在默认日历账户下创建或复用「东南大学课表」。想在 iPhone 同步，请先确认 Mac 默认日历属于同一 iCloud 账户。拒绝授权或无法写入时可以改存文件。只导出文件不会请求日历权限。
+
+下载版采用本地签名，未经 Apple 公证。若系统阻止打开，可核验来源后在「系统设置 → 隐私与安全性」中查看打开选项，或自行编译。
+
+## Windows
+
+1. 下载上方 Windows x64 压缩包，**全部解压**，双击 **Start.cmd**。已包含 Node.js 运行时和 Playwright Core。优先使用已安装的 Edge，也可使用 Chrome。
+2. 在新窗口中登录并打开个人课表。只保留一个课表标签页，等课程加载完成。
+3. 回到黑色命令窗口按 **回车** 读取。核对学期和次数，输入 **y** 并回车保存，也可以返回重选。
+4. 文件保存在用户目录的 **Downloads** 文件夹。脚本会关闭本次启动的浏览器并尝试定位文件。
+
+## 在 iPhone 上导入
+
+将 `.ics` 作为附件发给自己，用 iPhone 自带的「邮件」打开附件，按提示添加全部事件，选择目标日历。建议先建单独的课表日历，方便整学期移除。参见 [Apple 的导入说明](https://support.apple.com/en-euro/guide/iphone/ipha0d932e96/27/ios/27)。
+
+每次上课对应一个事件，包含课程名、教室、教师、周次和节次。按北京时间计算，文件使用 UTC。请避免反复导入同一文件。直接写入仅跳过专用日历中时间范围内已匹配的课程，不会清理退选课程或自动跟踪后续变更。
+
+## 隐私和校历
+
+- 非官方工具。请在学校页面输入账号。使用临时浏览会话，解析和生成在本机完成，无需向作者上传课表。日历账户可能同步事件，导出文件包含个人行程，请谨慎分享。
+- 校历规则沿用 [mplan](https://github.com/Je1ghtxyuN/mplan) 的节次时间、暑期截止日、秋季停课与补课安排。维护新学期请更新 [calendar.js](Sources/calendar.js) 并补充测试。
+- 已用模拟数据测试浏览器解析和文件生成。尚未完成 Windows 真机、校内账号和真实日历写入联调。
+
+## 从源码运行
+
+Mac 安装 Xcode Command Line Tools 后运行 `./Start.command`。构建通用应用可运行 `./build.sh arm64 x86_64`。
+Windows 源码版需安装 Node.js 24 后双击 `Start.cmd`，首次运行会通过 npm 安装锁定依赖。
+
+运行 `npm ci && npm test` 测试日期、文件格式和模拟页面，默认使用本机 Chrome，设置环境变量 `CHANNEL=msedge` 可使用 Edge。Mac 可另行验证 Swift 与 JavaScriptCore 的数据转换。
+
+```sh
+mkdir -p build
+cp Sources/*.js build/
+xcrun swiftc -target "$(uname -m)-apple-macos14.0" Sources/Import.swift Sources/SEULoginFlow.swift Tests/smoke.swift -o build/check
+build/check
+```
+
+MIT · Windows 下载包另含 Node.js 和 Playwright Core 的许可证。
