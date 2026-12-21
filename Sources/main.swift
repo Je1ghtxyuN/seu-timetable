@@ -40,7 +40,7 @@ final class LoginWindowController: NSWindowController,
             backing: .buffered,
             defer: false
         )
-        window.title = "东南大学课表 → Apple 日历"
+        window.title = "东南大学课表导出"
         window.minSize = NSSize(width: 760, height: 540)
         super.init(window: window)
         window.delegate = self

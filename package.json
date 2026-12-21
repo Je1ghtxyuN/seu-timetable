@@ -1,1 +1,1 @@
-{"name":"seu-to-apple-calendar","private":true,"scripts":{"test":"node --test Tests/*.test.js"},"dependencies":{"playwright-core":"1.64.1"}}
+{"name":"seu-timetable","private":true,"scripts":{"test":"node --test Tests/*.test.js"},"dependencies":{"playwright-core":"1.64.1"}}

@@ -1,8 +1,10 @@
-# 东南大学课表导入 Apple 日历
+# SEU Timetable · 东南大学课表导出
 
-在学校页面自行登录，打开「本研课表 → 个人课表」，确认当前学期后导入整学期课程。Mac 可以直接写入日历，两端都可以生成标准的 `.ics` 文件。
+在 Mac 或 Windows 上把当前学期的个人课表导出为 **iCalendar（`.ics`）文件**，再导入 Apple 日历、Google 日历、Outlook 或其他支持 [iCalendar 标准](https://datatracker.ietf.org/doc/html/rfc5545) 的应用。
 
-**[下载 Mac 版](https://github.com/Je1ghtxyuN/seu-to-apple-calendar/releases/latest/download/SEU-Calendar-macOS.zip)** · **[下载 Windows x64 版](https://github.com/Je1ghtxyuN/seu-to-apple-calendar/releases/latest/download/SEU-Calendar-Windows-x64.zip)**
+打开工具，在学校页面登录，进入「本研课表 → 个人课表」，确认学期和课程数量后即可导出。**导出文件无需日历权限**。Mac 还可以直接写入系统日历。
+
+**[下载 Mac 版](https://github.com/Je1ghtxyuN/seu-timetable/releases/latest/download/SEU-Calendar-macOS.zip)** · **[下载 Windows x64 版](https://github.com/Je1ghtxyuN/seu-timetable/releases/latest/download/SEU-Calendar-Windows-x64.zip)**
 
 **只导入当前学期**，包括已经上过的课。程序按北京时间和[东南大学校历](https://seugs.seu.edu.cn/_upload/article/files/ff/94/32982d734cbdb10a9ab4a336b19f/66a798f1-6041-48cb-8a17-c6be89046797.pdf)核对页面学期。若页面显示往期或下学期，请切换到当前学期再读取。
 
@@ -23,11 +25,20 @@
 3. 回到黑色命令窗口按 **回车** 读取。核对学期和次数，输入 **y** 并回车保存，也可以返回重选。
 4. 文件保存在用户目录的 **Downloads** 文件夹。脚本会关闭本次启动的浏览器并尝试定位文件。
 
-## 在 iPhone 上导入
+## 把 `.ics` 导入常用日历
 
-将 `.ics` 作为附件发给自己，用 iPhone 自带的「邮件」打开附件，按提示添加全部事件，选择目标日历。建议先建单独的课表日历，方便整学期移除。参见 [Apple 的导入说明](https://support.apple.com/en-euro/guide/iphone/ipha0d932e96/27/ios/27)。
+建议先创建一个名为「东南大学课表」的日历，导入时选它作为目标。这样换学期时可以单独隐藏或移除整张课表。
 
-每次上课对应一个事件，包含课程名、教室、教师、周次和节次。按北京时间计算，文件使用 UTC。请避免反复导入同一文件。直接写入仅跳过专用日历中时间范围内已匹配的课程，不会清理退选课程或自动跟踪后续变更。
+| 使用的日历 | 导入方法 |
+| --- | --- |
+| [Google 日历](https://support.google.com/calendar/answer/37118?hl=zh-Hans) | 在电脑浏览器里打开 Google 日历，进入「设置 → 导入和导出」，选择文件和目标日历，点击「导入」。Android 手机开启同一账号的日历同步后即可查看。 |
+| [Outlook 网页版](https://support.microsoft.com/en-us/office/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web-cff1429c-5af6-41ec-a5b4-74f2c278e98c) | 打开「日历 → 添加日历 → 从文件上传」，选择文件和目标日历，然后导入。 |
+| [iPhone 上的 Apple 日历](https://support.apple.com/en-euro/guide/iphone/ipha0d932e96/27/ios/27) | 把文件作为邮件附件发给自己，在 iPhone 自带的「邮件」中打开附件，按提示添加到目标日历。 |
+| [Mac 上的 Apple 日历](https://support.apple.com/zh-cn/guide/calendar/icl1023/mac) | 打开「日历」，选择「文件 → 导入」，选中导出的文件和目标日历。若已用工具直接写入，则无需再导入。 |
+
+**文件导入是一次性的。** 教务系统调课后，已导入的事件不会自动更新。重复导入可能产生重复事件。Mac 直接写入时会跳过专用日历中匹配的课程，但不会删除退选课程。
+
+每次上课对应一个事件，包含课程名、教室、教师、周次和节次。工具按北京时间排课，文件使用 UTC 时间，日历应用按其显示时区呈现。
 
 ## 隐私和校历
 
