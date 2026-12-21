@@ -10,7 +10,7 @@
 
 ## Mac
 
-1. macOS 14 及以上，支持 Intel 和 Apple 芯片。解压后打开 **SEU Calendar.app**，用内置的 WebKit 窗口登录，无需 Chrome。
+1. macOS 14 及以上。解压后打开 **SEU Calendar.app**。
 2. 进入个人课表，等当前学期完整显示后点击 **读取课表**，核对上课次数和前几次课。
 3. 选择 **直接添加到日历** 或 **保存 .ics**。成功后登录窗口自动关闭。
 
